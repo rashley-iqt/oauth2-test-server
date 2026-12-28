@@ -1,7 +1,8 @@
 use chrono::{Duration, Utc};
 use std::{
     collections::HashMap,
-    net::SocketAddr,
+    net::{IpAddr, Ipv4Addr, SocketAddr},
+    str::FromStr,
     sync::{Arc, RwLock},
 };
 use tokio::{net::TcpListener, task::JoinHandle};
@@ -487,7 +488,11 @@ impl AppState {
     /// Build the Axum router and bind to a TCP listener.
     pub async fn start(mut self) -> (SocketAddr, JoinHandle<()>) {
         let port = self.config.port;
-        let addr = SocketAddr::from(([127, 0, 0, 1], port));
+        let ip = match IpAddr::from_str(&self.config.bind_ip){
+            Ok(tmp_ip)=>tmp_ip,
+            Err(_)=>IpAddr::V4(Ipv4Addr::LOCALHOST)
+        };
+        let addr = SocketAddr::from((ip, port));
         let listener = TcpListener::bind(addr)
             .await
             .expect("Failed to bind TCP listener - port may be in use");

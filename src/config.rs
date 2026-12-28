@@ -11,6 +11,8 @@ pub struct IssuerConfig {
     pub scheme: String,
     #[serde(default = "default_host")]
     pub host: String,
+    #[serde(default = "default_bind")]
+    pub bind_ip: String,
     #[serde(default)]
     pub port: u16,
 
@@ -90,6 +92,9 @@ fn default_scheme() -> String {
 }
 fn default_host() -> String {
     "localhost".into()
+}
+fn default_bind() -> String {
+    "127.0.0.1".into()
 }
 fn default_generate_client_secret() -> bool {
     true
@@ -186,6 +191,7 @@ impl Default for IssuerConfig {
         Self {
             scheme: "http".into(),
             host: "localhost".into(),
+            bind_ip: "127.0.0.1".into(),
             port: 0, // 0 = OS assigns a random free port
             scopes_supported: scopes,
             claims_supported: vec![
